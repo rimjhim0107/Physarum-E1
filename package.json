@@ -1,0 +1,15 @@
+{
+  "name": "physarum-e1-dynamodb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node demo.mjs",
+    "test": "node --test scheduler.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1166.0",
+    "@aws-sdk/lib-dynamodb": "3.1166.0"
+  }
+}
