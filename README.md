@@ -125,10 +125,3 @@ The prototype implements required checks green. It matches a passing result to t
 The scheduler validates the graph before saving it, so A → B → A is rejected. Root tasks become queued and dependents wait. A failure or explicit abandonment blocks descendants and records the reason. A production retry needs a new attempt identity and fresh dependency checks.
 
 When checks pass, `reportChecks()` advances the graph version and inserts B’s unique launch intent in one DynamoDB transaction. Two deliveries of the same event cannot both release B. `claimNext()` conditionally updates the graph and intent in another transaction. Only one worker receives the claim. A committed intent survives loss of the producer. A cloud backend also needs idempotent runtime launch or reconciliation of ambiguous responses using the intent ID before a retry.
-
-## Fit into ABCA
-
-- `discoverOrchestration()` in `cdk/src/handlers/shared/orchestration-discovery.ts` calls `validateDag()` in `cdk/src/handlers/shared/orchestration-dag.ts` and `seedOrchestration()` in `cdk/src/handlers/shared/orchestration-store.ts`. The proposed task-graph API would reuse those validation and persistence patterns.
-- `reconcileTerminalChild()` in `cdk/src/handlers/orchestration-reconciler.ts` calls `computeReconcilePlan()` in `cdk/src/handlers/shared/orchestration-reconcile.ts`. Extend this decision to use authenticated, revision-specific CI events. The existing ticket flow uses the task result and build flag.
-- `releaseReadyChildren()` in `cdk/src/handlers/shared/orchestration-release.ts` calls `selectBaseBranch()` in `cdk/src/handlers/shared/orchestration-base-branch.ts`, then calls `releaseChild()` in the release file. `releaseChild()` claims the child before calling `createTaskCore()` in `cdk/src/handlers/shared/create-task-core.ts`. Keep the claim-first ordering and dispatch through ordinary task admission.
-- `run_task()` in `agent/src/pipeline.py` calls `setup_repo()` in `agent/src/repo.py`. Extend the branch selection and checkout to carry and require A’s exact SHA. If the revision is missing, fail the handoff explicitly.
